@@ -1,0 +1,164 @@
+/* Shared look for every page (main table, /analys/, /portfolj/). Inlined into each page
+   at build time by layout.js, so there is no extra request.
+   Idea: the four Nordic countries ARE the design. Every bank carries its country's flag
+   colours (a stripe, a cross), the countries are big flag tiles you can click, and the
+   type has the feel of Nordic road signs (Barlow). Snow white by day, polar night by
+   dark mode. Follows the OS theme, or data-theme on <html>. */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fbfcfd,#0c141d);
+  --panel:light-dark(#eef2f5,#142030);
+  --card:light-dark(#ffffff,#111b27);
+  --ink:light-dark(#0e1a26,#e9eef3);
+  --soft:light-dark(#566573,#9aabbb);
+  --line:light-dark(#dbe2e8,#22334a);
+  --gain:light-dark(#08784a,#4fd394);
+  --loss:light-dark(#c0262d,#ff7d75);
+  --neutral:light-dark(#76600a,#e6c862);
+  --gain-bg:light-dark(#dff3e8,#123224);
+  --loss-bg:light-dark(#fae3e3,#3b1c1f);
+  --neutral-bg:light-dark(#fbf0c6,#302a14);
+  --link:light-dark(#00558f,#8cc4ff);
+  --focus:light-dark(#00558f,#8cc4ff);
+  --cash:light-dark(#9aa8b5,#5d6e80);
+  /* flag colours */
+  --se:#006aa7;--se2:#fecc00;
+  --dk:#c8102e;
+  --no:#ba0c2f;--no2:#00205b;
+  --fi:#002f6c;
+  --gutter:max(4vw,16px);
+  --cond:'Barlow Condensed','Arial Narrow',sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:var(--cond);font-weight:700;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,56px)}
+h2{font-size:clamp(24px,2.6vw,32px)}
+h3{font-size:20px}
+p{margin:0}
+a{color:var(--link)}
+.num,td,.fig{font-variant-numeric:tabular-nums}
+.up{color:var(--gain)}.down{color:var(--loss)}
+.muted{color:var(--soft)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+
+/* ---- flags: Nordic crosses drawn with gradients, any size ---- */
+.flag{display:inline-block;width:30px;height:20px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.flag.se{background:linear-gradient(90deg,transparent 31%,var(--se2) 31% 44%,transparent 44%),linear-gradient(transparent 40%,var(--se2) 40% 60%,transparent 60%),var(--se)}
+.flag.dk{background:linear-gradient(90deg,transparent 30%,#fff 30% 42%,transparent 42%),linear-gradient(transparent 42%,#fff 42% 58%,transparent 58%),var(--dk)}
+.flag.fi{background:linear-gradient(90deg,transparent 28%,var(--fi) 28% 46%,transparent 46%),linear-gradient(transparent 36%,var(--fi) 36% 64%,transparent 64%),#fff}
+.flag.no{background:linear-gradient(90deg,transparent 31%,var(--no2) 31% 40%,transparent 40%),linear-gradient(transparent 43%,var(--no2) 43% 57%,transparent 57%),linear-gradient(90deg,transparent 27%,#fff 27% 44%,transparent 44%),linear-gradient(transparent 35%,#fff 35% 65%,transparent 65%),var(--no)}
+/* One colour per country, taken from its flag and picked so all four are easy to tell
+   apart side by side: Sweden yellow, Denmark red, Norway navy, Finland sky blue. */
+.c-SE{--cc:light-dark(#e8b400,#fecc00)}
+.c-DK{--cc:light-dark(#c8102e,#f0475f)}
+.c-NO{--cc:light-dark(#1b3a8a,#8fa2f2)}
+.c-FI{--cc:light-dark(#2f8fd8,#5cc0f2)}
+
+/* ---- layout ---- */
+.band{padding:clamp(26px,4vw,52px) var(--gutter)}
+.band.tight{padding-block:clamp(16px,2.2vw,26px)}
+.band.panel{background:var(--panel)}
+.wrap{max-width:1240px;margin:0 auto}
+.section-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:16px}
+.section-head p{color:var(--soft);max-width:62ch}
+
+/* ---- top navigation ---- */
+.topnav{background:var(--bg);border-bottom:1px solid var(--line);padding:0 var(--gutter);position:sticky;top:0;z-index:20}
+.topnav .wrap{display:flex;align-items:center;gap:4px 20px;min-height:62px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;color:var(--ink);text-decoration:none;font-family:var(--cond);font-weight:800;font-size:23px;letter-spacing:.01em}
+.brand .flags{display:grid;grid-template-columns:repeat(2,13px);gap:2px}
+.brand .flags .flag{width:13px;height:9px;border-radius:1.5px}
+.navlinks{display:flex;gap:2px}
+.navlinks a{color:var(--soft);text-decoration:none;font-weight:600;font-size:16px;padding:10px 12px;border-radius:8px}
+.navlinks a:hover{color:var(--ink);background:var(--panel)}
+.navlinks a[aria-current=page]{color:var(--ink);background:var(--panel)}
+.ticker{display:flex;gap:16px;font-size:14px;color:var(--soft)}
+.ticker b{color:var(--ink);margin-left:5px;font-weight:700}
+.ticker b.up{color:var(--gain)}.ticker b.down{color:var(--loss)}
+@media(max-width:760px){
+  .topnav{position:static}
+  .topnav .wrap{padding-block:10px}
+  .brand{flex-basis:100%}
+  .navlinks{margin-left:-12px}
+  .ticker{flex-basis:100%;padding-bottom:2px}
+}
+
+/* ---- key figures ---- */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.fig span{display:block;font-size:14px;color:var(--soft);font-weight:600}
+.fig b{display:block;font-family:var(--cond);font-size:clamp(26px,2.6vw,34px);font-weight:700;line-height:1.1}
+.fig small{display:block;font-size:13px;color:var(--soft)}
+
+/* ---- verdict pills ---- */
+.pill{display:inline-flex;align-items:center;padding:3px 12px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;line-height:1.45}
+.pill.buy{background:var(--gain-bg);color:var(--gain)}
+.pill.neutral{background:var(--neutral-bg);color:var(--neutral)}
+.pill.sell{background:var(--loss-bg);color:var(--loss)}
+.pill.none{background:var(--panel);color:var(--soft);font-weight:600}
+.pill.big{font-size:18px;padding:6px 18px}
+a.pill:hover{text-decoration:underline}
+
+/* ---- bars: zero in the middle, coloured by gain/loss ---- */
+.bars{display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.4em;align-items:center;gap:10px;font-size:15px;color:inherit;text-decoration:none;padding:2px 0}
+.bar .lbl{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap;overflow:hidden}
+.bar .lbl em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.bar .flag{width:18px;height:12px;border-radius:2px}
+.bar .track{position:relative;height:20px}
+.bar .track::before{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--soft);opacity:.5}
+.bar .fill{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.bar .fill.up{background:var(--gain);left:50%}
+.bar .fill.down{background:var(--loss);right:50%}
+.bar .val{text-align:right;font-weight:700}
+.bar .fill.up.clip{background:linear-gradient(90deg,var(--gain) calc(100% - 16px),transparent calc(100% - 16px) calc(100% - 10px),var(--gain) calc(100% - 10px))}
+a.bar:hover .lbl em{text-decoration:underline}
+
+/* ---- tables: a country stripe on the first cell of every bank row ---- */
+.table-box{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table.data{border-collapse:collapse;width:100%;font-size:15px}
+table.data th,table.data td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+table.data thead th{font-size:14px;font-weight:600;color:var(--soft)}
+table.data th:first-child,table.data td:first-child{text-align:left}
+table.data tbody tr:last-child>*{border-bottom:0}
+table.data tbody tr:hover>*{background:var(--panel)}
+table.data tbody [class*=c-]>:first-child{box-shadow:inset 5px 0 0 var(--cc);padding-left:18px}
+.bank{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);text-decoration:none}
+.bank .flag{width:22px;height:15px;border-radius:2px}
+a.bank:hover{text-decoration:underline}
+
+/* ---- allocation bar (portfolio) ---- */
+.alloc{display:flex;height:44px;border-radius:10px;overflow:hidden;background:var(--panel)}
+.alloc i{display:block;height:100%;background:var(--cc,var(--cash));border-right:2px solid var(--bg)}
+.alloc i:last-child{border-right:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i:not(.flag){width:12px;height:12px;border-radius:3px;background:var(--cc,var(--cash))}
+
+/* ---- cards and text ---- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.prose{font-size:18px;line-height:1.7;max-width:68ch}
+.prose p+p{margin-top:14px}
+.notice{border:2px solid var(--neutral);background:var(--neutral-bg);border-radius:12px;padding:14px 18px;font-size:15px;line-height:1.6}
+.notice strong{display:block;margin-bottom:3px;font-size:16px}
+.fineprint{font-size:14px;color:var(--soft);line-height:1.6;max-width:90ch}
+.stamp{font-size:14px;color:var(--soft)}
+.crumbs{font-size:15px;color:var(--soft);margin-bottom:12px}
+.crumbs a{color:var(--soft)}
+
+/* ---- footer ---- */
+.site-foot{border-top:1px solid var(--line);background:var(--panel);padding:clamp(26px,4vw,44px) var(--gutter);font-size:14px;line-height:1.6;color:var(--soft)}
+.site-foot .wrap{display:grid;gap:16px}
+.site-foot .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 32px}
+.site-foot .brand{font-size:20px}
+
+/* ---- debug pages ---- */
+.debug{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;background:var(--card)}
+.debug pre{white-space:pre-wrap;word-break:break-word;font:13px/1.55 ui-monospace,Consolas,monospace;margin:10px 0 0}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

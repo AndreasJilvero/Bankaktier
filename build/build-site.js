@@ -54,12 +54,12 @@ async function main() {
   fs.mkdirSync(path.join(siteDir, 'analys'), { recursive: true });
   const siteUrl = process.env.SITE_URL || '';
 
-  const html = buildStandaloneSite(data, { siteUrl });
+  const portfolioPath = path.join(__dirname, 'portfolio.json');
+  const portfolio = fs.existsSync(portfolioPath) ? JSON.parse(fs.readFileSync(portfolioPath, 'utf8')) : null;
+  const html = buildStandaloneSite(data, { siteUrl, portfolio });
   fs.writeFileSync(path.join(siteDir, 'index.html'), html);
   fs.copyFileSync(dataPath, path.join(siteDir, 'data.json'));
 
-  const portfolioPath = path.join(__dirname, 'portfolio.json');
-  const portfolio = fs.existsSync(portfolioPath) ? JSON.parse(fs.readFileSync(portfolioPath, 'utf8')) : null;
   const analysisPages = {
     ...buildAnalysisPages(data, analysesData, { siteUrl }),
     ...buildPortfolioPages(data, portfolio, { siteUrl }),
