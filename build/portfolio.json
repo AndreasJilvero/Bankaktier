@@ -1,0 +1,14 @@
+{
+  "startingCashSEK": 100000,
+  "startDate": null,
+  "startOmx": null,
+  "lastMarketDate": null,
+  "cashSEK": 100000,
+  "holdings": {},
+  "transactionDays": [],
+  "decisions": [],
+  "history": [],
+  "verdictLog": [],
+  "verdictStats": null,
+  "lastDebug": null
+}

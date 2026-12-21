@@ -58,7 +58,7 @@ function renderRow(s) {
             <td class="num ${pctClass(s.changeToday)}" id="today-${esc(s.id)}">${fmtPct(s.changeToday, 2)}</td>
             <td class="num ${pctClass(s.change3m)}">${fmtPct(s.change3m, 2)}</td>
             <td class="num ${pctClass(s.change12m)}">${fmtPct(s.change12m, 2)}</td>
-            <td class="num">${fmtMcap(s.marketCap)}</td>
+            <td class="num">${fmtMcap(s.marketCapSEK ?? s.marketCap)}</td>
             <td class="num">${s.dividendYield != null ? fmtNum(s.dividendYield, 2) + '%' : '—'}</td>
             <td class="num">${s.trailingPE != null ? fmtNum(s.trailingPE, 1) : '—'}</td>
             <td class="num">${s.priceToBook != null ? fmtNum(s.priceToBook, 2) : '—'}</td>
@@ -69,7 +69,7 @@ function buildStandaloneSite(data, { siteUrl } = {}) {
   const fragmentPath = path.join(__dirname, 'app.html');
   let fragment = fs.readFileSync(fragmentPath, 'utf8');
 
-  const stocksSorted = data.stocks.slice().sort((a, b) => (b.marketCap || 0) - (a.marketCap || 0));
+  const stocksSorted = data.stocks.slice().sort((a, b) => (b.marketCapSEK ?? b.marketCap ?? 0) - (a.marketCapSEK ?? a.marketCap ?? 0));
   const rowsHtml = stocksSorted.map(renderRow).join('\n');
   const buildStamp = new Date(data.generatedAt).toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short' });
   const countriesPresent = [...new Set(data.stocks.map((s) => s.country))].sort((a, b) =>

@@ -63,7 +63,7 @@ function renderMetricsTable(stock) {
       {
         title: 'Värdering',
         tiles: [
-          ['Börsvärde', fmtMcap(stock.marketCap)],
+          ['Börsvärde', fmtMcap(stock.marketCapSEK ?? stock.marketCap)],
           ['P/E', stock.trailingPE != null ? fmtNum(stock.trailingPE, 1) : '—'],
           ['P/E prognos', stock.forwardPE != null ? fmtNum(stock.forwardPE, 1) : '—'],
           ['P/B', stock.priceToBook != null ? fmtNum(stock.priceToBook, 2) : '—'],
@@ -138,7 +138,8 @@ function renderSources(sources) {
 function siteHeader() {
   return `<header class="site-header">
     <a class="brand" href="../">Bankaktier Norden</a>
-    <a class="site-nav-link" href="./">Alla analyser</a>
+    <a class="site-nav-link" href="../analys/">Alla analyser</a>
+    <a class="site-nav-link" href="../portfolj/">AI-portföljen</a>
     <span class="site-index"><span class="site-index-label">OMXS30</span><span class="num" id="bannerOmx">—</span></span>
     <span class="site-index"><span class="site-index-label">OMX Stockholm Banks GI</span><span class="num" id="bannerBanks">—</span></span>
   </header>`;
@@ -184,7 +185,7 @@ const SITE_BANNER_SCRIPT = `<script>
 })();
 </script>`;
 
-function pageShell({ title, description, siteUrl, bodyHtml, canonicalPath, noindex }) {
+function pageShell({ title, description, siteUrl, bodyHtml, canonicalPath, noindex, extraCss = '' }) {
   const canonical = !noindex && siteUrl ? `<link rel="canonical" href="${esc(siteUrl.replace(/\/+$/, ''))}${canonicalPath}">` : '';
   const headMeta = noindex
     ? `<meta name="robots" content="noindex, nofollow">`
@@ -298,7 +299,17 @@ ${headMeta}
   .debug-block{background:var(--paper-raised); border:1px solid var(--line); border-radius:10px; padding:16px 18px; box-shadow:var(--shadow); margin-block-end:18px;}
   .debug-block h2{font-size:0.95rem; margin-block-end:10px;}
   .debug-block pre{white-space:pre-wrap; word-break:break-word; font-family:'IBM Plex Mono', monospace; font-size:0.82rem; line-height:1.55; margin:0; color:var(--ink);}
+  @media (max-width:640px){
+    body{padding-inline:14px;}
+    article{padding:18px;}
+  }
+  @media (max-width:640px){
+    .site-header .brand{flex-basis:100%;}
+    header.site-header::after{content:''; flex-basis:100%; height:0; order:2;}
+    .site-header .site-index{order:3;}
+  }
   :focus-visible{outline:2px solid var(--spruce); outline-offset:2px;}
+${extraCss}
 </style>
 </head>
 <body>
@@ -405,4 +416,4 @@ function buildAnalysisPages(data, analysesData, { siteUrl } = {}) {
   return pages;
 }
 
-module.exports = { buildAnalysisPages };
+module.exports = { buildAnalysisPages, pageShell, esc, fmtNum, fmtPct, VERDICT_LABEL, VERDICT_CLASS };

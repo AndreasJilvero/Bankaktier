@@ -18,13 +18,20 @@ function runStep(scriptName) {
 }
 
 async function main() {
-  console.log('=== Step 1: fetch prices and fundamentals ===');
-  runStep('fetch-data.js');
+  // RENDER_ONLY=1 skips fetching, analysis and trading, and only renders the site from
+  // the committed data files. Handy for checking page changes locally.
+  if (process.env.RENDER_ONLY !== '1') {
+    console.log('=== Step 1: fetch prices and fundamentals ===');
+    runStep('fetch-data.js');
 
-  console.log('\n=== Step 2: LLM stock analysis ===');
-  runStep('analyze-stocks.js');
+    console.log('\n=== Step 2: LLM stock analysis ===');
+    runStep('analyze-stocks.js');
 
-  console.log('\n=== Step 3: merge verdicts and render site ===');
+    console.log('\n=== Step 3: AI portfolio manager ===');
+    runStep('portfolio-manager.js');
+  }
+
+  console.log('\n=== Step 4: merge verdicts and render site ===');
   const dataPath = path.join(__dirname, 'data.json');
   const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
   const analysesPath = path.join(__dirname, 'analyses.json');
@@ -41,6 +48,7 @@ async function main() {
 
   const { buildStandaloneSite } = require('./prerender');
   const { buildAnalysisPages } = require('./analysis-pages');
+  const { buildPortfolioPages } = require('./portfolio-page');
 
   const siteDir = path.join(__dirname, 'site');
   fs.mkdirSync(path.join(siteDir, 'analys'), { recursive: true });
@@ -50,7 +58,12 @@ async function main() {
   fs.writeFileSync(path.join(siteDir, 'index.html'), html);
   fs.copyFileSync(dataPath, path.join(siteDir, 'data.json'));
 
-  const analysisPages = buildAnalysisPages(data, analysesData, { siteUrl });
+  const portfolioPath = path.join(__dirname, 'portfolio.json');
+  const portfolio = fs.existsSync(portfolioPath) ? JSON.parse(fs.readFileSync(portfolioPath, 'utf8')) : null;
+  const analysisPages = {
+    ...buildAnalysisPages(data, analysesData, { siteUrl }),
+    ...buildPortfolioPages(data, portfolio, { siteUrl }),
+  };
   for (const [relPath, pageHtml] of Object.entries(analysisPages)) {
     const fullPath = path.join(siteDir, relPath);
     fs.mkdirSync(path.dirname(fullPath), { recursive: true });

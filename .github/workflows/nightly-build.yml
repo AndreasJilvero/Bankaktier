@@ -47,13 +47,16 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANALYZE_ALL: ${{ github.event.inputs.analyze_all == 'true' && '1' || '' }}
+          # The AI portfolio manager only trades on scheduled and manual runs, never on
+          # pushes (a push during the trading day would otherwise trade on intraday prices).
+          PORTFOLIO_DECIDE: ${{ github.event_name != 'push' && '1' || '' }}
         run: npm run build
 
       - name: Commit updated data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add build/data.json build/history.sqlite build/analyses.json
+          git add build/data.json build/history.sqlite build/analyses.json build/portfolio.json
           git diff --cached --quiet && echo "No data changes" || git commit -m "Nightly data refresh $(date -u +%Y-%m-%d)"
           git push
 

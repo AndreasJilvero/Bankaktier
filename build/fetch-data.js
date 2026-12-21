@@ -213,10 +213,33 @@ async function main() {
     change12m: pctChangeOverDays(omxPoints, 365),
   };
 
+  // FX rates to SEK, used by portfolio-manager.js to value the model portfolio (which is
+  // kept in SEK) when it holds Danish, Norwegian or Finnish (EUR) banks. A failed fetch
+  // leaves that currency out; the portfolio manager then skips trading for the night
+  // rather than valuing positions with a wrong or missing rate.
+  const fxToSEK = { SEK: 1 };
+  const currencies = [...new Set(stocksOut.map((s) => s.currency).filter((c) => c && c !== 'SEK'))];
+  for (const cur of currencies) {
+    try {
+      const fx = await fetchChart(`${cur}SEK=X`, '5d');
+      if (typeof fx.meta?.regularMarketPrice === 'number') fxToSEK[cur] = fx.meta.regularMarketPrice;
+    } catch (e) {
+      console.warn(`FX fetch failed for ${cur}SEK: ${e.message}`);
+    }
+  }
+  console.log(`FX to SEK: ${JSON.stringify(fxToSEK)}`);
+
+  // marketCap is in the stock's own currency (NOK, DKK, EUR...). The site shows and sorts
+  // market cap in SEK ("Mdkr"), so add a converted value for that.
+  for (const s of stocksOut) {
+    s.marketCapSEK = s.marketCap != null && fxToSEK[s.currency] ? Math.round(s.marketCap * fxToSEK[s.currency]) : null;
+  }
+
   const output = {
     generatedAt: new Date().toISOString(),
     stocks: stocksOut,
     omxBenchmark: omxBenchmark,
+    fxToSEK,
   };
 
   fs.writeFileSync(path.join(__dirname, 'data.json'), JSON.stringify(output));

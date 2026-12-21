@@ -243,6 +243,18 @@
     thead th, tbody td, tbody th{padding:9px 10px;}
   }
 
+  /* No TradingView chart on phones: it is cramped, slow to load and hard to use with a
+     finger. The chart checkboxes and the hint about them go too. Same 640px breakpoint
+     as MOBILE_QUERY in the script below, which also skips loading tv.js. */
+  @media (max-width:640px){
+    section.chart-panel, .col-check, .chart-only{display:none;}
+    thead th.col-name, tbody th.col-name{left:0;}
+  }
+  @media (max-width:640px){
+    .site-header .brand{flex-basis:100%;}
+    header.site-header::after{content:''; flex-basis:100%; height:0; order:2;}
+    .site-header .site-index{order:3;}
+  }
   :focus-visible{outline:2px solid var(--focus); outline-offset:2px;}
 </style>
 
@@ -251,6 +263,7 @@
   <header class="site-header">
     <a class="brand" href="./">Bankaktier Norden</a>
     <a class="site-nav-link" href="analys/">Alla analyser</a>
+    <a class="site-nav-link" href="portfolj/">AI-portföljen</a>
     <span class="site-index"><span class="site-index-label">OMXS30</span><span class="num" id="bannerOmx">—</span></span>
     <span class="site-index"><span class="site-index-label">OMX Stockholm Banks GI</span><span class="num" id="bannerBanks">—</span></span>
   </header>
@@ -277,7 +290,7 @@
     <div class="table-panel-head">
       <div>
         <h2>Aktier</h2>
-        <p class="hint">Sorterad efter börsvärde. Kryssa i checkboxen för att visa aktien i diagrammet ovan.</p>
+        <p class="hint">Sorterad efter börsvärde.<span class="chart-only"> Kryssa i checkboxen för att visa aktien i diagrammet ovan.</span></p>
       </div>
       <div class="perf-toggle" id="perfToggle" role="group" aria-label="Visa avkastning" title="Gäller 3 mån och 12 mån, inte Idag">
         <button data-mode="absolute" class="active">Egen avkastning</button>
@@ -297,7 +310,7 @@
             <th data-sort="changeToday">Idag</th>
             <th data-sort="change3m">3 mån</th>
             <th data-sort="change12m">12 mån</th>
-            <th data-sort="marketCap" title="Börsvärde">Börsv.</th>
+            <th data-sort="marketCapSEK" title="Börsvärde i SEK">Börsv.</th>
             <th data-sort="dividendYield" title="Direktavkastning">Direktavk.</th>
             <th data-sort="trailingPE" title="P/E-tal">P/E</th>
             <th data-sort="priceToBook" title="Pris/eget kapital">P/B</th>
@@ -326,7 +339,7 @@
 
   var DATA = null;
   var state = {
-    sortKey: 'marketCap',
+    sortKey: 'marketCapSEK',
     sortDir: 'desc',
     included: {},
     perfMode: 'absolute',
@@ -538,7 +551,7 @@
 
       var tdMcap = document.createElement('td');
       tdMcap.className = 'num';
-      tdMcap.textContent = fmtMcap(s.marketCap);
+      tdMcap.textContent = fmtMcap(s.marketCapSEK ?? s.marketCap);
       tr.appendChild(tdMcap);
 
       var tdDiv = document.createElement('td');
@@ -619,8 +632,17 @@
     return tvScriptLoading;
   }
 
+  var MOBILE_QUERY = window.matchMedia ? window.matchMedia('(max-width:640px)') : null;
+  // If the window grows from phone to desktop width, draw the chart then.
+  if (MOBILE_QUERY && MOBILE_QUERY.addEventListener) {
+    MOBILE_QUERY.addEventListener('change', function(e){ if (!e.matches) initTradingViewChart(); });
+  }
+
   function initTradingViewChart(){
     var container = document.getElementById('tvChartContainer');
+
+    // The chart panel is hidden on phones (see the CSS) — don't load tv.js for nothing.
+    if (MOBILE_QUERY && MOBILE_QUERY.matches) return;
 
     if (isArtifactSandbox()) {
       console.info('TradingView-diagrammet är avstängt i Claude-artefaktens sandbox (blockerar TradingViews inbäddningsskript). Fungerar när sidan körs på sin egen domän.');

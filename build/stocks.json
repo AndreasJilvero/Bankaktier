@@ -90,6 +90,15 @@
     "tradingview": "OMXSTO:MORROW"
   },
   {
+    "id": "lea-bank",
+    "name": "Lea Bank",
+    "fullName": "Lea Bank AB (publ)",
+    "category": "nisch",
+    "country": "SE",
+    "yahoo": "LEA.ST",
+    "tradingview": "OMXSTO:LEA"
+  },
+  {
     "id": "danske-bank",
     "name": "Danske Bank",
     "fullName": "Danske Bank A/S",
@@ -126,6 +135,15 @@
     "tradingview": "CPSE:RILBA"
   },
   {
+    "id": "skjern-bank",
+    "name": "Skjern Bank",
+    "fullName": "Skjern Bank A/S",
+    "category": "nisch",
+    "country": "DK",
+    "yahoo": "SKJE.CO",
+    "tradingview": "CPSE:SKJE"
+  },
+  {
     "id": "aktia",
     "name": "Aktia Bank",
     "fullName": "Aktia Bank Oyj",
@@ -142,6 +160,15 @@
     "country": "FI",
     "yahoo": "ALBAV.HE",
     "tradingview": "HEX:ALBAV"
+  },
+  {
+    "id": "oma-saastopankki",
+    "name": "Oma Säästöpankki",
+    "fullName": "Oma Säästöpankki Oyj",
+    "category": "nisch",
+    "country": "FI",
+    "yahoo": "OMASP.HE",
+    "tradingview": "HEX:OMASP"
   },
   {
     "id": "dnb",
@@ -214,6 +241,42 @@
     "country": "NO",
     "yahoo": "SPOG.OL",
     "tradingview": "OSL:SPOG"
+  },
+  {
+    "id": "sparebank1-ostfold-akershus",
+    "name": "SpareBank 1 Østfold Akershus",
+    "fullName": "SpareBank 1 Østfold Akershus",
+    "category": "nisch",
+    "country": "NO",
+    "yahoo": "SOAG.OL",
+    "tradingview": "OSL:SOAG"
+  },
+  {
+    "id": "sparebank1-ringerike-hadeland",
+    "name": "SpareBank 1 Ringerike Hadeland",
+    "fullName": "SpareBank 1 Ringerike Hadeland",
+    "category": "nisch",
+    "country": "NO",
+    "yahoo": "RING.OL",
+    "tradingview": "OSL:RING"
+  },
+  {
+    "id": "sparebank1-helgeland",
+    "name": "SpareBank 1 Helgeland",
+    "fullName": "SpareBank 1 Helgeland",
+    "category": "nisch",
+    "country": "NO",
+    "yahoo": "HELG.OL",
+    "tradingview": "OSL:HELG"
+  },
+  {
+    "id": "pareto-bank",
+    "name": "Pareto Bank",
+    "fullName": "Pareto Bank ASA",
+    "category": "nisch",
+    "country": "NO",
+    "yahoo": "PARB.OL",
+    "tradingview": "OSL:PARB"
   },
   {
     "id": "instabank",
